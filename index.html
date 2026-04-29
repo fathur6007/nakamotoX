@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChaCha20 — Enkripsi Pesan</title>
+  <meta name="description" content="Aplikasi enkripsi dan dekripsi pesan menggunakan algoritma ChaCha20 stream cipher." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background particles -->
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">ChaCha<span class="accent">20</span></span>
+      </div>
+      <nav class="nav">
+        <a href="#encrypt" class="nav-link active" id="nav-encrypt">Enkripsi</a>
+        <a href="#decrypt" class="nav-link" id="nav-decrypt">Dekripsi</a>
+        <a href="#about" class="nav-link" id="nav-about">Tentang</a>
+      </nav>
+      <div class="header-badge">Stream Cipher</div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-tag">🔐 Keamanan Tingkat Tinggi</div>
+      <h1 class="hero-title">Enkripsi dengan<br /><span class="gradient-text">ChaCha20</span></h1>
+      <p class="hero-sub">Algoritma stream cipher modern yang cepat, aman, dan digunakan oleh Google, Cloudflare, serta TLS 1.3</p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-val">256-bit</span><span class="stat-lbl">Key Size</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-val">96-bit</span><span class="stat-lbl">Nonce</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-val">20</span><span class="stat-lbl">Rounds</span></div>
+      </div>
+    </section>
+
+    <!-- Tabs content -->
+    <div class="panel" id="panel-encrypt">
+      <div class="panel-header">
+        <h2 class="panel-title">🔒 Enkripsi Pesan</h2>
+        <p class="panel-sub">Masukkan teks & kunci untuk mengenkripsi pesan Anda</p>
+      </div>
+
+      <div class="form-grid">
+        <!-- Key -->
+        <div class="field-group full">
+          <label class="field-label">Kunci (Key) <span class="badge badge-hex">256-bit / 32 byte</span></label>
+          <div class="input-row">
+            <input type="text" id="enc-key" class="field-input mono" placeholder="Masukkan kunci hex 64 karakter..." maxlength="64" />
+            <button class="btn btn-icon" id="gen-key-btn" title="Generate Key">🎲</button>
+          </div>
+          <div class="field-hint">Kunci harus 64 karakter hex (32 byte). Klik 🎲 untuk generate otomatis.</div>
+        </div>
+
+        <!-- Nonce -->
+        <div class="field-group full">
+          <label class="field-label">Nonce <span class="badge badge-hex">96-bit / 12 byte</span></label>
+          <div class="input-row">
+            <input type="text" id="enc-nonce" class="field-input mono" placeholder="Masukkan nonce hex 24 karakter..." maxlength="24" />
+            <button class="btn btn-icon" id="gen-nonce-btn" title="Generate Nonce">🎲</button>
+          </div>
+          <div class="field-hint">Nonce harus 24 karakter hex (12 byte). Gunakan nonce unik untuk setiap enkripsi.</div>
+        </div>
+
+        <!-- Counter -->
+        <div class="field-group half">
+          <label class="field-label">Counter Awal</label>
+          <input type="number" id="enc-counter" class="field-input" value="0" min="0" max="4294967295" />
+        </div>
+
+        <!-- Plaintext -->
+        <div class="field-group full">
+          <label class="field-label">Plaintext</label>
+          <textarea id="enc-plain" class="field-textarea" placeholder="Masukkan pesan yang ingin dienkripsi..."></textarea>
+        </div>
+
+        <!-- Button -->
+        <div class="field-group full btn-row">
+          <button class="btn btn-primary" id="encrypt-btn">
+            <span class="btn-icon-l">🔒</span> Enkripsi Sekarang
+          </button>
+          <button class="btn btn-ghost" id="enc-clear-btn">Bersihkan</button>
+        </div>
+
+        <!-- Output -->
+        <div class="field-group full" id="enc-output-wrap" style="display:none">
+          <label class="field-label">Hasil Ciphertext <span class="badge badge-success">Terenkripsi ✓</span></label>
+          <div class="output-box">
+            <pre id="enc-output" class="mono output-pre"></pre>
+            <button class="copy-btn" id="copy-enc-btn">📋 Salin</button>
+          </div>
+          <div class="keystream-info" id="enc-info"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decrypt Panel -->
+    <div class="panel hidden" id="panel-decrypt">
+      <div class="panel-header">
+        <h2 class="panel-title">🔓 Dekripsi Pesan</h2>
+        <p class="panel-sub">Masukkan ciphertext & kunci yang sama untuk mendekripsi</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group full">
+          <label class="field-label">Kunci (Key) <span class="badge badge-hex">256-bit / 32 byte</span></label>
+          <div class="input-row">
+            <input type="text" id="dec-key" class="field-input mono" placeholder="Masukkan kunci hex 64 karakter..." maxlength="64" />
+          </div>
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Nonce <span class="badge badge-hex">96-bit / 12 byte</span></label>
+          <div class="input-row">
+            <input type="text" id="dec-nonce" class="field-input mono" placeholder="Masukkan nonce hex 24 karakter..." maxlength="24" />
+          </div>
+        </div>
+        <div class="field-group half">
+          <label class="field-label">Counter Awal</label>
+          <input type="number" id="dec-counter" class="field-input" value="0" min="0" />
+        </div>
+        <div class="field-group full">
+          <label class="field-label">Ciphertext (Hex)</label>
+          <textarea id="dec-cipher" class="field-textarea mono" placeholder="Tempel ciphertext hex di sini..."></textarea>
+        </div>
+        <div class="field-group full btn-row">
+          <button class="btn btn-primary" id="decrypt-btn">
+            <span class="btn-icon-l">🔓</span> Dekripsi Sekarang
+          </button>
+          <button class="btn btn-ghost" id="dec-clear-btn">Bersihkan</button>
+        </div>
+        <div class="field-group full" id="dec-output-wrap" style="display:none">
+          <label class="field-label">Hasil Plaintext <span class="badge badge-success">Terdekripsi ✓</span></label>
+          <div class="output-box">
+            <pre id="dec-output" class="mono output-pre"></pre>
+            <button class="copy-btn" id="copy-dec-btn">📋 Salin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Panel -->
+    <div class="panel hidden" id="panel-about">
+      <div class="panel-header">
+        <h2 class="panel-title">📖 Tentang ChaCha20</h2>
+        <p class="panel-sub">Memahami cara kerja algoritma stream cipher modern ini</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-icon">🏗️</div>
+          <h3>Struktur State</h3>
+          <p>ChaCha20 menggunakan state 4×4 dari 32-bit words (512 bit total): 4 konstanta, 8 kata kunci, counter 32-bit, dan nonce 96-bit.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🔄</div>
+          <h3>Quarter Round</h3>
+          <p>Operasi dasar: ADD, XOR, ROTATE yang diterapkan 20 kali (10 column rounds + 10 diagonal rounds) untuk menghasilkan keystream.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">⚡</div>
+          <h3>Kecepatan & Keamanan</h3>
+          <p>Dirancang Daniel J. Bernstein. Lebih cepat dari AES di hardware tanpa AES-NI dan tahan terhadap timing attacks.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon">🌐</div>
+          <h3>Penggunaan Nyata</h3>
+          <p>Digunakan di TLS 1.3, WireGuard VPN, Signal Protocol, Google QUIC, SSH, dan banyak sistem keamanan modern.</p>
+        </div>
+      </div>
+
+      <!-- State visualization -->
+      <div class="state-section">
+        <h3 class="state-title">Visualisasi State Matrix ChaCha20</h3>
+        <div class="state-matrix">
+          <div class="state-cell const">expa</div>
+          <div class="state-cell const">nd 3</div>
+          <div class="state-cell const">2-by</div>
+          <div class="state-cell const">te k</div>
+          <div class="state-cell key">Key[0]</div>
+          <div class="state-cell key">Key[1]</div>
+          <div class="state-cell key">Key[2]</div>
+          <div class="state-cell key">Key[3]</div>
+          <div class="state-cell key">Key[4]</div>
+          <div class="state-cell key">Key[5]</div>
+          <div class="state-cell key">Key[6]</div>
+          <div class="state-cell key">Key[7]</div>
+          <div class="state-cell counter">Counter</div>
+          <div class="state-cell nonce">Nonce[0]</div>
+          <div class="state-cell nonce">Nonce[1]</div>
+          <div class="state-cell nonce">Nonce[2]</div>
+        </div>
+        <div class="state-legend">
+          <span class="legend-item"><span class="dot const-dot"></span>Konstanta</span>
+          <span class="legend-item"><span class="dot key-dot"></span>Kunci (256-bit)</span>
+          <span class="legend-item"><span class="dot counter-dot"></span>Counter</span>
+          <span class="legend-item"><span class="dot nonce-dot"></span>Nonce</span>
+        </div>
+      </div>
+
+      <!-- Quarter round -->
+      <div class="qr-section">
+        <h3 class="state-title">Quarter Round (ARXA)</h3>
+        <div class="qr-steps">
+          <div class="qr-step"><code>a += b; d ^= a; d <<<= 16;</code></div>
+          <div class="qr-step"><code>c += d; b ^= c; b <<<= 12;</code></div>
+          <div class="qr-step"><code>a += b; d ^= a; d <<<= 8;</code></div>
+          <div class="qr-step"><code>c += d; b ^= c; b <<<= 7;</code></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Implementasi ChaCha20 — RFC 8439 &nbsp;|&nbsp; Dibuat untuk keperluan edukasi kriptografi</p>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="chacha20.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
